@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>가나디의 야식 성격 테스트</title>
+    <!-- Tailwind CSS 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 귀여운 한글 폰트 (Jua) 로드 -->
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+    <!-- 폭죽 효과 라이브러리 (결과 화면용) -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* 기본 폰트 설정 */
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: #FFFBEB; /* 부드러운 노란색 배경 */
+        }
+        
+        /* 클릭 시 버튼 눌림 효과 */
+        .btn-press:active {
+            transform: scale(0.95);
+        }
+
+        /* 둥둥 떠다니는 애니메이션 */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        /* 화면 전환 효과 */
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen text-gray-800 p-4">
+
+    <!-- 1. 시작 화면 (Start Screen) -->
+    <div id="start-screen" class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 text-center fade-in border-4 border-yellow-300">
+        <div class="text-6xl mb-4 animate-float">🐶</div>
+        <h1 class="text-4xl text-amber-600 mb-2">가나디의<br>야식 월드컵</h1>
+        <p class="text-gray-500 text-lg mb-8">내 최애 야식으로 알아보는<br>나의 숨겨진 성격은?!</p>
+        
+        <div class="space-y-2">
+            <div class="text-2xl animate-bounce">🍕 vs 🍗</div>
+        </div>
+
+        <button onclick="startGame()" class="mt-8 w-full bg-amber-500 hover:bg-amber-600 text-white text-2xl py-4 rounded-2xl shadow-lg transition btn-press">
+            시작하기! 🐾
+        </button>
+    </div>
+
+    <!-- 2. 게임 화면 (Game Screen) -->
+    <div id="game-screen" class="hidden w-full max-w-md flex-col items-center fade-in">
+        <!-- 진행 상황 표시 -->
+        <div class="w-full flex justify-between items-end mb-4 px-2">
+            <span id="round-badge" class="bg-pink-500 text-white px-3 py-1 rounded-full text-lg shadow">16강</span>
+            <span class="text-gray-500 text-sm">신중하게 선택해가나디! 🐶</span>
+        </div>
+
+        <!-- 대결 카드 컨테이너 -->
+        <div class="flex flex-col gap-4 w-full">
+            <!-- 선택지 A -->
+            <div onclick="selectMenu('A')" class="relative bg-white border-4 border-blue-200 hover:border-blue-400 rounded-3xl p-6 cursor-pointer shadow-md transition transform hover:scale-105 btn-press group">
+                <div class="absolute -top-3 -left-3 bg-blue-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">A</div>
+                <div id="menu-a-img" class="text-6xl text-center mb-2 group-hover:animate-spin">🍕</div>
+                <div id="menu-a-name" class="text-2xl text-center font-bold text-gray-700">피자</div>
+            </div>
+
+            <div class="text-center text-xl font-bold text-gray-400">VS</div>
+
+            <!-- 선택지 B -->
+            <div onclick="selectMenu('B')" class="relative bg-white border-4 border-red-200 hover:border-red-400 rounded-3xl p-6 cursor-pointer shadow-md transition transform hover:scale-105 btn-press group">
+                <div class="absolute -top-3 -left-3 bg-red-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold">B</div>
+                <div id="menu-b-img" class="text-6xl text-center mb-2 group-hover:animate-spin">🍗</div>
+                <div id="menu-b-name" class="text-2xl text-center font-bold text-gray-700">치킨</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. 결과 화면 (Result Screen) -->
+    <div id="result-screen" class="hidden w-full max-w-md bg-white rounded-3xl shadow-xl p-8 text-center fade-in border-4 border-pink-300 relative overflow-hidden">
+        <div class="text-sm text-pink-500 font-bold mb-2">✨ 나의 최애 야식은? ✨</div>
+        <div id="result-img" class="text-8xl mb-4 animate-float">🍗</div>
+        <h2 id="result-name" class="text-4xl text-gray-800 font-bold mb-6">바삭바삭 치킨</h2>
+
+        <div class="bg-yellow-50 rounded-xl p-6 mb-6 border-2 border-yellow-200">
+            <h3 class="text-xl text-amber-600 font-bold mb-2">🐕 가나디가 본 당신의 성격은...</h3>
+            <div id="result-mbti-title" class="text-2xl font-bold text-purple-600 mb-3">"핵인싸 리더형"</div>
+            <p id="result-desc" class="text-gray-600 leading-relaxed text-lg break-keep">
+                어디서나 환영받는 인기쟁이! 분위기를 주도하고 친구들과 어울리는 것을 좋아해요.
+            </p>
+        </div>
+
+        <button onclick="restartGame()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 text-xl py-3 rounded-xl transition btn-press">
+            처음부터 다시하기 🔄
+        </button>
+    </div>
+
+    <script>
+        /**
+         * 1. 데이터 설정 (16개 MBTI 유형 반영)
+         * 야식 메뉴 리스트와 각 메뉴에 해당하는 성격(MBTI 스타일) 결과 데이터입니다.
+         */
+        const snacks = [
+            // E (외향)
+            { id: 1, name: "치킨", img: "🍗", type: "활력 넘치는 에너자이저 (ESTP)", desc: "치느님처럼 어디서나 환영받는 당신! 활동적이고 사람들과 어울리는 것을 좋아해요. 분위기 메이커 역할을 톡톡히 해내는군요!" },
+            { id: 2, name: "곱창/막창", img: "🥓", type: "자유로운 영혼의 연예인 (ESFP)", desc: "쫄깃하고 고소한 곱창처럼 매력이 넘쳐요! 사람들을 즐겁게 해주는 타고난 엔터테이너 기질이 있네요." },
+            { id: 3, name: "떡볶이", img: "🌶️", type: "화끈한 열정 리더 (ENTJ)", desc: "매콤한 떡볶이처럼 열정이 넘쳐요! 목표가 생기면 불도저처럼 밀고 나가는 추진력이 있고, 솔직하고 시원시원한 성격입니다." },
+            { id: 4, name: "마라탕", img: "🥘", type: "트렌디한 모험가 (ENFP)", desc: "원하는 재료를 골라 담듯, 자유로운 영혼의 소유자! 새로운 것에 도전하는 것을 두려워하지 않고 창의력이 넘쳐요." },
+            { id: 5, name: "족발/보쌈", img: "🍖", type: "든든한 현실주의자 (ESTJ)", desc: "푸짐한 고기처럼 믿음직스러운 친구! 규칙을 잘 지키고 책임감이 강해서 리더 역할을 자주 맡는 편이군요." },
+            { id: 6, name: "닭강정", img: "🍱", type: "친절한 분위기 메이커 (ESFJ)", desc: "달콤하고 먹기 편한 닭강정처럼 누구에게나 친절해요. 주변 사람들을 잘 챙기고 조화로운 분위기를 만듭니다." },
+            { id: 7, name: "핫도그", img: "🌭", type: "정의로운 언변가 (ENFJ)", desc: "톡 쏘는 소스처럼 카리스마가 있어요! 사람들의 성장을 돕는 것을 좋아하고, 뛰어난 공감 능력으로 리더십을 발휘합니다." },
+            { id: 8, name: "닭발", img: "🔥", type: "뜨거운 논쟁가 (ENTP)", desc: "화끈한 닭발처럼 도전적인 성격! 새로운 아이디어가 넘치고, 재치 있는 입담으로 토론을 즐기는 편이에요." },
+
+            // I (내향)
+            { id: 9, name: "피자", img: "🍕", type: "둥글둥글 평화주의자 (ISFP)", desc: "여러 조각이 모여 원을 이루듯, 모두와 잘 지내는 조화로운 성격이에요. 다정하고 배려심이 깊어 친구들에게 인기가 많아요." },
+            { id: 10, name: "라면", img: "🍜", type: "감성적인 몽상가 (INFP)", desc: "깊은 국물 맛처럼 생각이 깊고 감수성이 풍부해요. 혼자만의 시간을 즐길 줄 알고, 나만의 세계가 확고한 편입니다." },
+            { id: 11, name: "햄버거", img: "🍔", type: "합리적인 원칙주의자 (ISTJ)", desc: "빠르고 간편하지만 완벽한 맛! 효율성을 중요하게 생각하고, 맡은 일은 빈틈없이 처리하는 똑부러지는 성격이에요." },
+            { id: 12, name: "아이스크림", img: "🍦", type: "통찰력 있는 예언자 (INFJ)", desc: "차갑지만 달콤한 아이스크림처럼, 겉은 조용해 보이지만 속은 깊은 통찰력과 따뜻한 마음을 가지고 있어요." },
+            { id: 13, name: "오돌뼈/주먹밥", img: "🍙", type: "만능 재주꾼 (ISTP)", desc: "오독오독 씹히는 맛처럼 반전 매력이 있어요. 조용해 보이지만 손재주가 좋고 상황 판단력이 뛰어난 해결사입니다." },
+            { id: 14, name: "타코야끼", img: "🐙", type: "용감한 수호자 (ISFJ)", desc: "동글동글 귀여운 겉모습 속에 뜨거운 속을 품고 있네요. 책임감이 강하고 주변 사람들을 묵묵히 챙기는 따뜻한 수호자입니다." },
+            { id: 15, name: "감자튀김/나쵸", img: "🍟", type: "논리적인 사색가 (INTP)", desc: "계속 손이 가는 중독성처럼 지적 호기심이 많아요. 조용히 혼자 생각하는 것을 즐기고 아이디어가 넘치는 편입니다." },
+            { id: 16, name: "요거트/시리얼", img: "🥣", type: "철저한 전략가 (INTJ)", desc: "깔끔하고 담백한 맛처럼 이성적이고 냉철해요. 큰 그림을 보는 능력이 뛰어나고 목표 달성을 위한 전략을 잘 세웁니다." }
+        ];
+
+        /**
+         * 2. 전역 변수 설정
+         */
+        let currentRound = [];      // 현재 라운드 대진표 (ex: 16강 리스트)
+        let nextRound = [];         // 다음 라운드 진출자 리스트
+        let currentPairIndex = 0;   // 현재 보여주고 있는 대결의 인덱스
+        let roundName = "16강";     // 현재 라운드 이름 (초기값 변경)
+
+        /**
+         * 3. DOM 요소 가져오기
+         */
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultScreen = document.getElementById('result-screen');
+        
+        const menuAImg = document.getElementById('menu-a-img');
+        const menuAName = document.getElementById('menu-a-name');
+        const menuBImg = document.getElementById('menu-b-img');
+        const menuBName = document.getElementById('menu-b-name');
+        const roundBadge = document.getElementById('round-badge');
+
+        const resultImg = document.getElementById('result-img');
+        const resultName = document.getElementById('result-name');
+        const resultMbtiTitle = document.getElementById('result-mbti-title');
+        const resultDesc = document.getElementById('result-desc');
+
+        /**
+         * 4. 게임 로직 함수들
+         */
+
+        // 배열 섞기 (Fisher-Yates Shuffle) - 게임 시작 시 대진표를 랜덤하게 섞음
+        function shuffle(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // 게임 시작
+        function startGame() {
+            // 화면 전환
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            gameScreen.classList.add('flex'); // flex display 활성화
+
+            // 초기화
+            // 원본 배열을 복사해서 섞습니다.
+            currentRound = shuffle([...snacks]); 
+            nextRound = [];
+            currentPairIndex = 0;
+            roundName = "16강"; // 초기화
+            
+            updateRoundUI();
+            showPair();
+        }
+
+        // 대결 메뉴 보여주기
+        function showPair() {
+            // 현재 인덱스의 두 메뉴를 가져옴
+            const itemA = currentRound[currentPairIndex * 2];
+            const itemB = currentRound[currentPairIndex * 2 + 1];
+
+            // 화면에 렌더링
+            menuAImg.textContent = itemA.img;
+            menuAName.textContent = itemA.name;
+            
+            menuBImg.textContent = itemB.img;
+            menuBName.textContent = itemB.name;
+        }
+
+        // 라운드 UI 업데이트 (16강 케이스 추가)
+        function updateRoundUI() {
+            // 남은 팀 수에 따라 라운드 이름 변경
+            if (currentRound.length === 16) roundName = "16강";
+            else if (currentRound.length === 8) roundName = "8강";
+            else if (currentRound.length === 4) roundName = "4강";
+            else if (currentRound.length === 2) roundName = "결승전 🏆";
+
+            roundBadge.textContent = roundName;
+        }
+
+        // 사용자가 메뉴 선택 시 실행되는 함수
+        function selectMenu(choice) {
+            const itemA = currentRound[currentPairIndex * 2];
+            const itemB = currentRound[currentPairIndex * 2 + 1];
+            
+            // 선택된 아이템을 다음 라운드 리스트에 추가
+            if (choice === 'A') {
+                nextRound.push(itemA);
+            } else {
+                nextRound.push(itemB);
+            }
+
+            // 다음 대결로 이동
+            currentPairIndex++;
+
+            // 현재 라운드의 모든 대결이 끝났는지 확인
+            if (currentPairIndex * 2 >= currentRound.length) {
+                // 라운드 종료
+                if (nextRound.length === 1) {
+                    // 우승자 결정됨 -> 결과 화면으로
+                    showResult(nextRound[0]);
+                } else {
+                    // 다음 라운드로 진행
+                    currentRound = [...nextRound];
+                    nextRound = [];
+                    currentPairIndex = 0;
+                    updateRoundUI();
+                    showPair();
+                }
+            } else {
+                // 아직 현재 라운드 진행 중
+                showPair();
+            }
+        }
+
+        // 결과 화면 보여주기
+        function showResult(winner) {
+            gameScreen.classList.add('hidden');
+            gameScreen.classList.remove('flex');
+            resultScreen.classList.remove('hidden');
+            
+            // 데이터 바인딩
+            resultImg.textContent = winner.img;
+            resultName.textContent = winner.name;
+            resultMbtiTitle.textContent = winner.type;
+            resultDesc.textContent = winner.desc;
+
+            // 폭죽 효과 실행 (축하 애니메이션)
+            fireConfetti();
+        }
+
+        // 재시작 함수
+        function restartGame() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+
+        // 폭죽 효과 함수 (canvas-confetti 라이브러리 활용i
+        function fireConfetti() {
+            var count = 200;
+            var defaults = {
+                origin: { y: 0.7 }
+            };
+
+            function fire(particleRatio, opts) {
+                confetti(Object.assign({}, defaults, opts, {
+                    particleCount: Math.floor(count * particleRatio)
+                }));
+            }
+
+            fire(0.25, { spread: 26, startVelocity: 55, });
+            fire(0.2, { spread: 60, });
+            fire(0.35, { spread: 100, decay: 0.91, scalar: 0.8 });
+            fire(0.1, { spread: 120, startVelocity: 25, decay: 0.92, scalar: 1.2 });
+            fire(0.1, { spread: 120, startVelocity: 45, });
+        }
+    </script>
+</body>
+</html>
